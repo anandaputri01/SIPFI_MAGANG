@@ -5,6 +5,11 @@
 @section('content')
     <!-- Hero Section -->
     <section class="relative min-h-screen flex items-center pt-20 overflow-hidden bg-dpupr-blue-dark text-white">
+        <!-- Background Image with Overlay -->
+        <div class="absolute inset-0 z-0">
+            <img src="{{ asset('images/background_login.png') }}" alt="Background" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-dpupr-blue-dark/80 backdrop-blur-[2px]"></div>
+        </div>
         <div class="container mx-auto px-6 relative z-10 grid md:grid-cols-2 gap-12 items-center">
             <div class="space-y-8 animate-in fade-in slide-in-from-left duration-1000">
                 <div
@@ -29,16 +34,41 @@
                     </a>
 
                     <!-- QR Code Quick Scan -->
-                    <div class="flex items-center gap-4 bg-white/5 p-3 pr-6 rounded-2xl border border-white/10 backdrop-blur-sm group hover:bg-white/10 transition-all cursor-help"
-                        title="Scan QR Code ini untuk akses cepat via Smartphone Anda">
-                        <div class="p-2 bg-white rounded-xl shadow-lg group-hover:rotate-6 transition-transform">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ urlencode(url('/lapor')) }}"
-                                alt="QR Code Lapor" class="w-12 h-12">
+                    <div x-data="{ openQR: false }" class="relative">
+                        <div @click="openQR = true"
+                            class="flex items-center gap-4 bg-white/5 p-3 pr-6 rounded-2xl border border-white/10 backdrop-blur-sm group hover:bg-white/10 transition-all cursor-pointer shadow-lg active:scale-95"
+                            title="Klik untuk memperbesar QR Code">
+                            <div class="p-2 bg-white rounded-xl shadow-lg group-hover:rotate-6 transition-transform">
+                                <img src="{{ asset('images/barcode.png') }}" alt="QR Code Lapor" class="w-12 h-12">
+                            </div>
+                            <div>
+                                <p
+                                    class="text-[10px] font-black uppercase tracking-widest text-dpupr-yellow leading-none mb-1">
+                                    Cepat & Praktis</p>
+                                <p class="text-sm font-bold text-white leading-none">Scan QR Lapor</p>
+                            </div>
                         </div>
-                        <div>
-                            <p class="text-[10px] font-black uppercase tracking-widest text-dpupr-yellow leading-none mb-1">
-                                Cepat & Praktis</p>
-                            <p class="text-sm font-bold text-white leading-none">Scan QR Lapor</p>
+
+                        <!-- Mini Modal / Popup -->
+                        <div x-show="openQR" x-transition.opacity @click.away="openQR = false"
+                            class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-dpupr-blue-dark/80 backdrop-blur-sm">
+                            <div
+                                class="bg-white p-6 rounded-[2rem] shadow-2xl max-w-[280px] w-full relative animate-in zoom-in duration-300">
+                                <button @click="openQR = false"
+                                    class="absolute -top-3 -right-3 bg-red-500 text-white p-2 rounded-full shadow-lg hover:scale-110 transition-transform">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                                <div class="text-center space-y-4">
+                                    <img src="{{ asset('images/barcode.png') }}" alt="QR Code Lapor"
+                                        class="w-full h-auto rounded-xl shadow-sm border border-gray-100">
+                                    <div>
+                                        <p class="text-dpupr-blue font-black uppercase tracking-widest text-xs">Scan Barcode
+                                        </p>
+                                        <p class="text-gray-400 text-[9px] font-bold uppercase tracking-tight mt-1">Akses
+                                            cepat formulir pelaporan</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

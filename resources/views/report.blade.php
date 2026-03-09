@@ -54,49 +54,58 @@
 
             <form action="/lapor" method="POST" enctype="multipart/form-data"
                 class="bg-white p-8 md:p-12 rounded-b-[40px] shadow-2xl space-y-10 relative" x-data="{
-                                        imageUrl: null,
-                                        pegawai: @js($pegawai),
-                                        barang: @js($barang),
-                                        search: '{{ old('nama_pemohon', '') }}',
-                                        showSuggestions: false,
-                                        nip: '{{ old('nip', '') }}',
-                                        unit_kerja: '{{ old('unit_kerja', '') }}',
+                                            imageUrl: null,
+                                            pegawai: @js($pegawai),
+                                            barang: @js($barang),
+                                            search: '{{ old('nama_pemohon', '') }}',
+                                            showSuggestions: false,
+                                            nip: '{{ old('nip', '') }}',
+                                            unit_kerja: '{{ old('unit_kerja', '') }}',
 
-                                        searchBarang: '{{ old('nama_barang', '') }}',
-                                        showBarangSuggestions: false,
+                                            searchBarang: '{{ old('nama_barang', '') }}',
+                                            showBarangSuggestions: false,
 
-                                        get filteredPegawai() { if (this.search === '' || this.nip !== '') return []; return this.pegawai.filter(p => p.nama.toLowerCase().includes(this.search.toLowerCase())); },
+                                            get filteredPegawai() { if (this.search === '' || this.nip !== '') return []; return this.pegawai.filter(p => p.nama.toLowerCase().includes(this.search.toLowerCase())); },
 
-                                        get filteredBarang() { 
-                                            if (this.searchBarang === '') return []; 
-                                            // Sembunyikan saran jika input sudah sama persis dengan Nama (Merk) yang dipilih
-                                            const isSelected = this.barang.some(b => {
-                                                const full = (b.tipe_merk && b.tipe_merk !== '-') ? `${b.nama_barang} (${b.tipe_merk})` : b.nama_barang;
-                                                return full === this.searchBarang;
-                                            });
-                                            if (isSelected) return [];
-                                            return this.barang.filter(b => b.nama_barang.toLowerCase().includes(this.searchBarang.toLowerCase())); 
-                                        },
+                                            get filteredBarang() { 
+                                                if (this.searchBarang === '') return []; 
+                                                // Sembunyikan saran jika input sudah sama persis dengan Nama (Merk) yang dipilih
+                                                const isSelected = this.barang.some(b => {
+                                                    const full = (b.tipe_merk && b.tipe_merk !== '-') ? `${b.nama_barang} (${b.tipe_merk})` : b.nama_barang;
+                                                    return full === this.searchBarang;
+                                                });
+                                                if (isSelected) return [];
+                                                return this.barang.filter(b => b.nama_barang.toLowerCase().includes(this.searchBarang.toLowerCase())); 
+                                            },
 
-                                        selectPegawai(p) { this.search = p.nama; this.nip = p.nip; this.unit_kerja = p.unit_kerja; this.showSuggestions = false; },
+                                            selectPegawai(p) { this.search = p.nama; this.nip = p.nip; this.unit_kerja = p.unit_kerja; this.showSuggestions = false; },
 
-                                        selectBarang(b) { 
-                                            this.searchBarang = (b.tipe_merk && b.tipe_merk !== '-') ? `${b.nama_barang} (${b.tipe_merk})` : b.nama_barang; 
-                                            this.showBarangSuggestions = false; 
-                                        },
+                                            selectBarang(b) { 
+                                                this.searchBarang = (b.tipe_merk && b.tipe_merk !== '-') ? `${b.nama_barang} (${b.tipe_merk})` : b.nama_barang; 
+                                                this.showBarangSuggestions = false; 
+                                            },
 
-                                        clearFields() { 
-                                            // Hanya clear jika user menghapus seluruh nama
-                                            if(this.search === '') { this.nip = ''; this.unit_kerja = ''; }
-                                        },
-                                        fileChosen(event) {
-                                            const file = event.target.files[0];
-                                            if (!file) return;
-                                            const reader = new FileReader();
-                                            reader.onload = (e) => { this.imageUrl = e.target.result; setTimeout(() => lucide.createIcons(), 10); };
-                                            reader.readAsDataURL(file);
-                                        }
-                                    }">
+                                            clearFields() { 
+                                                // Hanya clear jika user menghapus seluruh nama
+                                                if(this.search === '') { this.nip = ''; this.unit_kerja = ''; }
+                                            },
+                                            fileChosen(event) {
+                                                const file = event.target.files[0];
+                                                if (!file) return;
+                                                const reader = new FileReader();
+                                                reader.onload = (e) => { 
+                                                    this.imageUrl = e.target.result; 
+                                                    setTimeout(() => {
+                                                        lucide.createIcons();
+                                                    }, 10); 
+                                                };
+                                                reader.readAsDataURL(file);
+                                            },
+                                            clearFile() {
+                                                this.imageUrl = null;
+                                                this.$refs.fotoInput.value = '';
+                                            }
+                                        }">
                 @csrf
                 <!-- Section 1: Data Diri -->
                 <div class="space-y-6">
@@ -251,19 +260,19 @@
                                 </template>
                                 <template x-if="imageUrl">
                                     <div
-                                        class="relative w-full aspect-video rounded-3xl overflow-hidden group/img animate-in zoom-in duration-300 shadow-lg">
+                                        class="relative w-full aspect-video rounded-3xl overflow-hidden group/img animate-in zoom-in duration-300 shadow-lg z-20">
                                         <img :src="imageUrl" class="w-full h-full object-cover">
                                         <div
                                             class="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-all backdrop-blur-xs">
-                                            <button @click.prevent="imageUrl = null"
-                                                class="bg-red-500 text-white p-4 rounded-2xl hover:scale-110 transition-transform shadow-xl">
-                                                <i data-lucide="trash-2" class="w-6 h-6"></i>
+                                            <button @click.prevent="clearFile()"
+                                                class="bg-red-500 text-white p-4 rounded-2xl hover:scale-110 transition-transform shadow-xl cursor-pointer">
+                                                <i data-lucide="x" class="w-6 h-6"></i>
                                             </button>
                                         </div>
                                     </div>
                                 </template>
-                                <input type="file" name="foto" @change="fileChosen"
-                                    class="absolute inset-0 opacity-0 cursor-pointer" accept="image/*">
+                                <input type="file" name="foto" @change="fileChosen" x-ref="fotoInput"
+                                    class="absolute inset-0 opacity-0 cursor-pointer z-10" accept="image/*">
                             </div>
                         </div>
                     </div>

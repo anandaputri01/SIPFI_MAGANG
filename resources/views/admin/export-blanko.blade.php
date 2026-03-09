@@ -120,7 +120,7 @@
                     {{ \Carbon\Carbon::parse($report->tanggal_laporan)->locale('id')->translatedFormat('j F Y') }}
                 </div>
                 Mengetahui<br>
-                Ka Subag Umum dan Kepegawaian
+                KA SUBAG UMUM DAN KEPEGAWAIAN
             </td>
         </tr>
         <tr>
@@ -133,8 +133,9 @@
                 NIP. {{ $report->nip }}
             </td>
             <td>
-                <span class="bold-underline">TANTRI SWASINING, SP, M.E.ng</span><br>
-                NIP. 19760308 200604 2 016
+                <span
+                    class="bold-underline">{{ strtoupper($yangMengetahui->nama ?? 'TANTRI SWASINING, SP., M.Eng.') }}</span><br>
+                NIP. {{ $yangMengetahui->nip ?? '-' }}
             </td>
         </tr>
     </table>

@@ -275,7 +275,10 @@ class ReportController extends Controller
     {
         $filename = "Blanko_" . $report->nama_barang . "_" . date('Ymd_His') . ".pdf";
 
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.export-blanko', compact('report'))
+        $yangMengetahui = \App\Models\MasterPegawai::where('unit_kerja', 'like', '%KEPALA SUB BAGIAN UMUM%')
+            ->first();
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.export-blanko', compact('report', 'yangMengetahui'))
             ->setPaper('a4', 'portrait');
 
         return $pdf->stream($filename);
