@@ -5,6 +5,11 @@
 @section('content')
     <!-- Dashboard Section -->
     <section class="min-h-screen pt-32 pb-20 bg-dpupr-blue-dark relative overflow-hidden">
+        <!-- Background Image with Overlay -->
+        <div class="absolute inset-0 z-0">
+            <img src="{{ asset('images/background_login.png') }}" alt="Background" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-dpupr-blue-dark/80 backdrop-blur-[2px]"></div>
+        </div>
         <div class="container mx-auto px-6 relative z-10">
 
             <!-- Header Section -->
@@ -39,7 +44,7 @@
             </div>
 
             <!-- Stats Overview Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
                 <div
                     class="bg-white/5 backdrop-blur-md p-8 rounded-[32px] border border-white/10 group hover:bg-white/10 transition-all duration-500">
                     <div
@@ -47,27 +52,37 @@
                         <i data-lucide="bar-chart-3" class="text-dpupr-blue w-7 h-7"></i>
                     </div>
                     <div class="text-4xl font-black text-white mb-1">{{ number_format($totalAduan) }}</div>
-                    <div class="text-xs text-blue-200/60 uppercase tracking-widest font-bold">Total Aduan Masuk</div>
-                </div>
-
-                <div
-                    class="bg-white/5 backdrop-blur-md p-8 rounded-[32px] border border-white/10 group hover:bg-white/10 transition-all duration-500">
-                    <div
-                        class="w-14 h-14 bg-green-400 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-green-400/20 group-hover:scale-110 transition-transform">
-                        <i data-lucide="check-circle-2" class="text-dpupr-blue w-7 h-7"></i>
-                    </div>
-                    <div class="text-4xl font-black text-white mb-1">{{ number_format($laporanSelesai) }}</div>
-                    <div class="text-xs text-blue-200/60 uppercase tracking-widest font-bold">Laporan Selesai</div>
+                    <div class="text-xs text-blue-200/60 uppercase tracking-widest font-bold">Total Aduan</div>
                 </div>
 
                 <div
                     class="bg-white/5 backdrop-blur-md p-8 rounded-[32px] border border-white/10 group hover:bg-white/10 transition-all duration-500">
                     <div
                         class="w-14 h-14 bg-orange-400 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-orange-400/20 group-hover:scale-110 transition-transform">
-                        <i data-lucide="clock" class="text-dpupr-blue w-7 h-7"></i>
+                        <i data-lucide="clock" class="text-white w-7 h-7"></i>
                     </div>
-                    <div class="text-4xl font-black text-white mb-1">{{ number_format($dalamProses) }}</div>
-                    <div class="text-xs text-blue-200/60 uppercase tracking-widest font-bold">Dalam Proses Antrian</div>
+                    <div class="text-4xl font-black text-white mb-1">{{ number_format($laporanMenunggu) }}</div>
+                    <div class="text-xs text-blue-200/60 uppercase tracking-widest font-bold">Menunggu Antrian</div>
+                </div>
+
+                <div
+                    class="bg-white/5 backdrop-blur-md p-8 rounded-[32px] border border-white/10 group hover:bg-white/10 transition-all duration-500">
+                    <div
+                        class="w-14 h-14 bg-blue-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-blue-500/20 group-hover:scale-110 transition-transform">
+                        <i data-lucide="refresh-cw" class="text-white w-7 h-7"></i>
+                    </div>
+                    <div class="text-4xl font-black text-white mb-1">{{ number_format($laporanDiproses) }}</div>
+                    <div class="text-xs text-blue-200/60 uppercase tracking-widest font-bold">Dalam Pengerjaan</div>
+                </div>
+
+                <div
+                    class="bg-white/5 backdrop-blur-md p-8 rounded-[32px] border border-white/10 group hover:bg-white/10 transition-all duration-500">
+                    <div
+                        class="w-14 h-14 bg-green-400 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-green-400/20 group-hover:scale-110 transition-transform">
+                        <i data-lucide="check-circle-2" class="text-white w-7 h-7"></i>
+                    </div>
+                    <div class="text-4xl font-black text-white mb-1">{{ number_format($laporanSelesai) }}</div>
+                    <div class="text-xs text-blue-200/60 uppercase tracking-widest font-bold">Sudah Selesai</div>
                 </div>
             </div>
 

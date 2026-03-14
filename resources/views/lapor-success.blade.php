@@ -20,21 +20,36 @@
                         ID LAPORAN: #{{ $report->id }}
                     </div>
 
-                    <div
-                        class="max-w-md mx-auto bg-blue-50 border-2 border-blue-100 rounded-2xl p-4 flex items-center gap-4 mb-8">
-                        <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
-                            <i data-lucide="clock" class="w-6 h-6 text-dpupr-blue"></i>
+                    <div class="grid md:grid-cols-2 gap-4 max-w-2xl mx-auto mb-8">
+                        <div class="bg-blue-50 border-2 border-blue-100 rounded-2xl p-4 flex items-center gap-4">
+                            <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
+                                <i data-lucide="clock" class="w-6 h-6 text-dpupr-blue"></i>
+                            </div>
+                            <div class="text-left">
+                                <p
+                                    class="text-[10px] font-black text-dpupr-blue/40 uppercase tracking-widest leading-none mb-1">
+                                    Estimasi Penanganan</p>
+                                <p class="text-sm font-black text-dpupr-blue uppercase tracking-tight">Maksimal 7 x 24 Jam
+                                </p>
+                            </div>
                         </div>
-                        <div class="text-left">
-                            <p
-                                class="text-[10px] font-black text-dpupr-blue/40 uppercase tracking-widest leading-none mb-1">
-                                Estimasi Penanganan</p>
-                            <p class="text-sm font-black text-dpupr-blue uppercase tracking-tight">Maksimal 7 x 24 Jam Kerja
-                            </p>
+
+                        <div class="bg-yellow-50 border-2 border-yellow-100 rounded-2xl p-4 flex items-center gap-4">
+                            <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
+                                <i data-lucide="phone" class="w-6 h-6 text-dpupr-yellow"></i>
+                            </div>
+                            <div class="text-left">
+                                <p
+                                    class="text-[10px] font-black text-dpupr-yellow/60 uppercase tracking-widest leading-none mb-1">
+                                    Contact Person</p>
+                                <p class="text-sm font-black text-dpupr-blue uppercase tracking-tight">Subag :
+                                    +62 823-2966-3480</p>
+                            </div>
                         </div>
                     </div>
 
-                    <p class="text-gray-500 font-medium mx-auto">Terima kasih atas laporan Anda. Berikut adalah pratinjau laporan Anda.</p>
+                    <p class="text-gray-500 font-medium mx-auto">Terima kasih atas laporan Anda. Berikut adalah pratinjau
+                        laporan Anda.</p>
                 </div>
 
                 <div class="bg-gray-100/50 rounded-3xl p-4 sm:p-6 border border-gray-200 shadow-inner mb-10">

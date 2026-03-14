@@ -60,18 +60,21 @@ class ReportController extends Controller
         }
         $year = $request->query('year', date('Y'));
 
-        $reports = Report::whereYear('created_at', $year)->get();
+        $reports = Report::whereYear('tanggal_laporan', $year)->get();
         $totalAduan = $reports->count();
         $laporanSelesai = $reports->where('status', 'Selesai')->count();
-        $dalamProses = $reports->whereIn('status', ['Menunggu', 'Diproses'])->count();
+        $laporanMenunggu = $reports->where('status', 'Menunggu')->count();
+        $laporanDiproses = $reports->where('status', 'Diproses')->count();
 
         $chartData = array_fill(0, 12, 0);
         foreach ($reports as $report) {
-            $monthIndex = (int) $report->created_at->format('n') - 1;
+            // Gunakan tanggal_laporan agar real sesuai data yang diinput (backdate aman)
+            $date = \Carbon\Carbon::parse($report->tanggal_laporan);
+            $monthIndex = (int) $date->format('n') - 1;
             $chartData[$monthIndex]++;
         }
 
-        return view('admin.dashboard', compact('totalAduan', 'laporanSelesai', 'dalamProses', 'chartData', 'year'));
+        return view('admin.dashboard', compact('totalAduan', 'laporanSelesai', 'laporanMenunggu', 'laporanDiproses', 'chartData', 'year'));
     }
 
     public function adminReports(Request $request)
@@ -82,6 +85,7 @@ class ReportController extends Controller
         $search = $request->query('search');
         $status = $request->query('status');
 
+        $perPage = $request->query('per_page', 10);
         $reports = Report::when($search, function ($query, $search) {
             $query->where(function ($q) use ($search) {
                 $q->where('nama_barang', 'like', "%{$search}%")
@@ -95,7 +99,7 @@ class ReportController extends Controller
                 $query->where('status', $status);
             })
             ->orderBy('id', 'desc')
-            ->paginate(10)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('admin.reports', compact('reports'));
@@ -121,23 +125,23 @@ class ReportController extends Controller
         $sheet->setTitle('Data Laporan');
 
         // ── Title row ──────────────────────────────────────────
-        $sheet->mergeCells('A1:N1');
+        $sheet->mergeCells('A1:O1');
         $sheet->setCellValue('A1', 'DATA LAPORAN KERUSAKAN FASILITAS - SIPFI DPUPR JAWA TENGAH');
         $titleStyle = [
             'font' => ['bold' => true, 'size' => 14, 'color' => ['rgb' => 'FFFFFF']],
             'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => '00427C']],
             'alignment' => ['horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER, 'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER],
         ];
-        $sheet->getStyle('A1:N1')->applyFromArray($titleStyle);
+        $sheet->getStyle('A1:O1')->applyFromArray($titleStyle);
         $sheet->getRowDimension(1)->setRowHeight(30);
 
         // ── Subtitle row ────────────────────────────────────────
-        $sheet->mergeCells('A2:N2');
+        $sheet->mergeCells('A2:O2');
         $period = ($startDate && $endDate)
             ? 'PERIODE: ' . \Carbon\Carbon::parse($startDate)->format('d/m/Y') . ' s/d ' . \Carbon\Carbon::parse($endDate)->format('d/m/Y')
             : 'SELURUH DATA LAPORAN';
         $sheet->setCellValue('A2', $period);
-        $sheet->getStyle('A2:N2')->applyFromArray([
+        $sheet->getStyle('A2:O2')->applyFromArray([
             'font' => ['bold' => true, 'size' => 11, 'color' => ['rgb' => '00427C']],
             'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => 'E8F0FE']],
             'alignment' => ['horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER],
@@ -155,16 +159,17 @@ class ReportController extends Controller
             'LOKASI / RUANG',
             'KETERANGAN',
             'STATUS',
+            'KET. STATUS',
             'TGL PROSES',
             'TGL SELESAI',
             'FOTO SEBELUM',
             'FOTO SESUDAH'
         ];
-        $cols = range('A', 'N');
+        $cols = range('A', 'O');
         foreach ($headers as $i => $header) {
             $sheet->setCellValue($cols[$i] . '3', $header);
         }
-        $sheet->getStyle('A3:N3')->applyFromArray([
+        $sheet->getStyle('A3:O3')->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => '1F2D3D']],
             'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => 'FCD34D']],
             'alignment' => ['horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER, 'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, 'wrapText' => true],
@@ -188,11 +193,12 @@ class ReportController extends Controller
             $sheet->setCellValue('H' . $row, $report->lokasi_ruang);
             $sheet->setCellValue('I' . $row, $report->keterangan ?? '-');
             $sheet->setCellValue('J' . $row, $report->status ?? 'Menunggu');
-            $sheet->setCellValue('K' . $row, $report->tanggal_proses ? \Carbon\Carbon::parse($report->tanggal_proses)->format('d/m/Y') : '-');
-            $sheet->setCellValue('L' . $row, $report->tanggal_selesai ? \Carbon\Carbon::parse($report->tanggal_selesai)->format('d/m/Y') : '-');
+            $sheet->setCellValue('K' . $row, $report->keterangan_status ?? '-');
+            $sheet->setCellValue('L' . $row, $report->tanggal_proses ? \Carbon\Carbon::parse($report->tanggal_proses)->format('d/m/Y') : '-');
+            $sheet->setCellValue('M' . $row, $report->tanggal_selesai ? \Carbon\Carbon::parse($report->tanggal_selesai)->format('d/m/Y') : '-');
 
             // ── Insert Images ──
-            $photoCols = ['M' => $report->foto, 'N' => $report->foto_after];
+            $photoCols = ['N' => $report->foto, 'O' => $report->foto_after];
             foreach ($photoCols as $col => $path) {
                 if ($path && \Storage::disk('public')->exists($path)) {
                     $drawing = new \PhpOffice\PhpSpreadsheet\Worksheet\Drawing();
@@ -213,12 +219,13 @@ class ReportController extends Controller
             $statusColor = match ($report->status) {
                 'Selesai' => '22C55E',
                 'Diproses' => '3B82F6',
+                'Selesai-Belum Terealisasi' => 'D97706',
                 default => '9CA3AF',
             };
             $sheet->getStyle('J' . $row)->getFont()->getColor()->setARGB('FF' . $statusColor);
             $sheet->getStyle('J' . $row)->getFont()->setBold(true);
 
-            $sheet->getStyle('A' . $row . ':N' . $row)->applyFromArray([
+            $sheet->getStyle('A' . $row . ':O' . $row)->applyFromArray([
                 'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => $bg]],
                 'alignment' => ['vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, 'wrapText' => true],
                 'borders' => ['allBorders' => ['borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN, 'color' => ['rgb' => 'D1D5DB']]],
@@ -227,9 +234,9 @@ class ReportController extends Controller
             $sheet->getStyle('A' . $row)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('B' . $row)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('J' . $row)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-            $sheet->getStyle('K' . $row)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('L' . $row)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-            $sheet->getStyle('M' . $row . ':N' . $row)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('M' . $row)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('N' . $row . ':O' . $row)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
         }
 
         // ── Column widths ─────────────────────────────────────────
@@ -244,10 +251,11 @@ class ReportController extends Controller
             'H' => 20,
             'I' => 35,
             'J' => 12,
-            'K' => 14,
+            'K' => 30, // Keterangan Status
             'L' => 14,
-            'M' => 18,
-            'N' => 18
+            'M' => 14,
+            'N' => 18,
+            'O' => 18
         ];
         foreach ($widths as $col => $w) {
             $sheet->getColumnDimension($col)->setWidth($w);
@@ -298,10 +306,11 @@ class ReportController extends Controller
             return redirect('/login');
         }
         $validated = $request->validate([
-            'status' => 'required|in:Menunggu,Diproses,Selesai',
+            'status' => 'required|in:Menunggu,Diproses,Selesai,Selesai-Belum Terealisasi',
             'tanggal_proses' => 'nullable|date',
             'tanggal_selesai' => 'nullable|date',
             'foto_after' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
+            'keterangan_status' => 'nullable|string',
         ]);
 
         if ($request->hasFile('foto_after')) {
@@ -324,6 +333,9 @@ class ReportController extends Controller
         }
         if ($report->foto) {
             Storage::disk('public')->delete($report->foto);
+        }
+        if ($report->foto_after) {
+            Storage::disk('public')->delete($report->foto_after);
         }
 
         $report->delete();

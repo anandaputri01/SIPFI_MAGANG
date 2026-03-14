@@ -20,5 +20,6 @@ class Report extends Model
         'tanggal_proses',
         'tanggal_selesai',
         'foto_after',
+        'keterangan_status',
     ];
 }

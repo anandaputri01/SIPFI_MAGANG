@@ -76,22 +76,49 @@
 
             <div class="hidden md:block relative animate-in fade-in zoom-in duration-1000 delay-300">
                 <div
-                    class="relative z-10 bg-white/10 backdrop-blur-md p-8 rounded-[40px] shadow-2xl border border-white/20">
-                    <div class="grid grid-cols-2 gap-6">
+                    class="relative z-10 bg-white/10 backdrop-blur-md p-6 rounded-[32px] shadow-2xl border border-white/20">
+                    <div class="grid grid-cols-4 gap-4">
                         <div
-                            class="bg-white/10 p-6 rounded-3xl border border-white/10 hover:bg-white/20 transition-all group">
-                            <i data-lucide="clipboard-list"
-                                class="w-10 h-10 text-dpupr-yellow mb-4 group-hover:scale-110 transition-transform"></i>
-                            <div class="text-3xl font-bold">{{ number_format($laporanSelesai) }}</div>
-                            <div class="text-xs text-blue-200 uppercase tracking-wider font-semibold">Laporan Selesai</div>
-                        </div>
-                        <div
-                            class="bg-white/10 p-6 rounded-3xl border border-white/10 hover:bg-white/20 transition-all group mt-8">
+                            class="bg-white/10 p-4 rounded-2xl border border-white/10 hover:bg-white/20 transition-all group text-center aspect-square flex flex-col items-center justify-center">
                             <i data-lucide="bar-chart-2"
-                                class="w-10 h-10 text-dpupr-yellow mb-4 group-hover:scale-110 transition-transform"></i>
-                            <div class="text-3xl font-bold">{{ number_format($totalAduan) }}</div>
-                            <div class="text-xs text-blue-200 uppercase tracking-wider font-semibold">Total Aduan</div>
+                                class="w-8 h-8 text-dpupr-yellow mb-3 group-hover:scale-110 transition-transform"></i>
+                            <div class="text-2xl font-bold">{{ number_format($totalAduan) }}</div>
+                            <div class="text-[10px] text-blue-100 uppercase tracking-wider font-bold">Total Laporan</div>
                         </div>
+                        <div
+                            class="bg-white/10 p-4 rounded-2xl border border-white/10 hover:bg-white/20 transition-all group text-center aspect-square flex flex-col items-center justify-center">
+                            <i data-lucide="clipboard-list"
+                                class="w-8 h-8 text-dpupr-yellow mb-3 group-hover:scale-110 transition-transform"></i>
+                            <div class="text-2xl font-bold">{{ number_format($laporanSelesai) }}</div>
+                            <div class="text-[10px] text-blue-100 uppercase tracking-wider font-bold">Laporan Selesai</div>
+                        </div>
+                        <div
+                            class="bg-white/10 p-4 rounded-2xl border border-white/10 hover:bg-white/20 transition-all group text-center aspect-square flex flex-col items-center justify-center">
+                            <i data-lucide="refresh-cw"
+                                class="w-8 h-8 text-dpupr-yellow mb-3 group-hover:scale-110 transition-transform"></i>
+                            <div class="text-2xl font-bold">{{ number_format($laporanDiproses) }}</div>
+                            <div class="text-[10px] text-blue-100 uppercase tracking-wider font-bold">Laporan Diproses</div>
+                        </div>
+                        <div
+                            class="bg-white/10 p-4 rounded-2xl border border-white/10 hover:bg-white/20 transition-all group text-center aspect-square flex flex-col items-center justify-center">
+                            <i data-lucide="clock"
+                                class="w-8 h-8 text-dpupr-yellow mb-3 group-hover:scale-110 transition-transform"></i>
+                            <div class="text-2xl font-bold">{{ number_format($laporanMenunggu) }}</div>
+                            <div class="text-[10px] text-blue-100 uppercase tracking-wider font-bold">Laporan Menunggu</div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-[10px] uppercase tracking-widest font-bold text-blue-100/70">
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="calendar" class="w-3 h-3 text-dpupr-yellow"></i>
+                            Periode Laporan
+                        </span>
+                        <span>
+                            {{ $minDate ? \Carbon\Carbon::parse($minDate)->format('d/m/Y') : '-' }}
+                            <span class="mx-2 text-dpupr-yellow">/</span>
+                            {{ $maxDate ? \Carbon\Carbon::parse($maxDate)->format('d/m/Y') : '-' }}
+                        </span>
                     </div>
                 </div>
             </div>

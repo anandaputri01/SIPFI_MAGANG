@@ -34,11 +34,9 @@
                 <a href="/login"
                     class="font-bold text-dpupr-blue/60 hover:text-dpupr-blue transition-colors text-sm uppercase tracking-widest flex items-center gap-2">
                     <i data-lucide="user-cog" class="w-4 h-4"></i>
-                    Admin
+                    Login
                 </a>
-                <a href="/lapor"
-                    class="bg-dpupr-blue text-white font-bold px-5 py-2 md:px-6 md:py-2.5 rounded-full hover:bg-dpupr-blue-dark hover:scale-105 transition-all duration-300 shadow-md">Lapor
-                    Sekarang</a>
+
             </div>
         </div>
     </nav>

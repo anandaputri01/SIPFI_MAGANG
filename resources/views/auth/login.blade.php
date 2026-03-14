@@ -4,7 +4,13 @@
 
 @section('content')
     <!-- Login Section -->
-    <section class="min-h-screen flex items-center justify-center pt-40 pb-12 overflow-hidden relative">
+    <section
+        class="min-h-screen flex items-center justify-center pt-40 pb-12 overflow-hidden relative bg-dpupr-blue-dark text-white">
+        <!-- Background Image with Overlay -->
+        <div class="absolute inset-0 z-0">
+            <img src="{{ asset('images/background_login.png') }}" alt="Background" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-dpupr-blue-dark/80 backdrop-blur-[2px]"></div>
+        </div>
         <div class="container mx-auto px-6 relative z-10">
             <div class="max-w-md mx-auto w-full">
                 <!-- LOGIN CARD -->
@@ -26,7 +32,7 @@
 
                     <!-- LOGIN FORM BODY -->
                     <div class="p-10 md:p-12">
-                        <form method="POST" action="/login" class="space-y-8">
+                        <form method="POST" action="/login" class="space-y-8" autocomplete="off">
                             @csrf
 
                             @if($errors->any())

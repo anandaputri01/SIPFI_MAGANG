@@ -52,60 +52,60 @@
                 </div>
             @endif
 
-            <form action="/lapor" method="POST" enctype="multipart/form-data"
+            <form action="/lapor" method="POST" enctype="multipart/form-data" autocomplete="off"
                 class="bg-white p-8 md:p-12 rounded-b-[40px] shadow-2xl space-y-10 relative" x-data="{
-                                            imageUrl: null,
-                                            pegawai: @js($pegawai),
-                                            barang: @js($barang),
-                                            search: '{{ old('nama_pemohon', '') }}',
-                                            showSuggestions: false,
-                                            nip: '{{ old('nip', '') }}',
-                                            unit_kerja: '{{ old('unit_kerja', '') }}',
+                                                                imageUrl: null,
+                                                                pegawai: @js($pegawai),
+                                                                barang: @js($barang),
+                                                                search: '{{ old('nama_pemohon', '') }}',
+                                                                showSuggestions: false,
+                                                                nip: '{{ old('nip', '') }}',
+                                                                unit_kerja: '{{ old('unit_kerja', '') }}',
 
-                                            searchBarang: '{{ old('nama_barang', '') }}',
-                                            showBarangSuggestions: false,
+                                                                searchBarang: '{{ old('nama_barang', '') }}',
+                                                                showBarangSuggestions: false,
 
-                                            get filteredPegawai() { if (this.search === '' || this.nip !== '') return []; return this.pegawai.filter(p => p.nama.toLowerCase().includes(this.search.toLowerCase())); },
+                                                                get filteredPegawai() { if (this.search === '' || this.nip !== '') return []; return this.pegawai.filter(p => p.nama.toLowerCase().includes(this.search.toLowerCase())); },
 
-                                            get filteredBarang() { 
-                                                if (this.searchBarang === '') return []; 
-                                                // Sembunyikan saran jika input sudah sama persis dengan Nama (Merk) yang dipilih
-                                                const isSelected = this.barang.some(b => {
-                                                    const full = (b.tipe_merk && b.tipe_merk !== '-') ? `${b.nama_barang} (${b.tipe_merk})` : b.nama_barang;
-                                                    return full === this.searchBarang;
-                                                });
-                                                if (isSelected) return [];
-                                                return this.barang.filter(b => b.nama_barang.toLowerCase().includes(this.searchBarang.toLowerCase())); 
-                                            },
+                                                                get filteredBarang() { 
+                                                                    if (this.searchBarang === '') return []; 
+                                                                    // Sembunyikan saran jika input sudah sama persis dengan Nama (Merk) yang dipilih
+                                                                    const isSelected = this.barang.some(b => {
+                                                                        const full = (b.tipe_merk && b.tipe_merk !== '-') ? `${b.nama_barang} (${b.tipe_merk})` : b.nama_barang;
+                                                                        return full === this.searchBarang;
+                                                                    });
+                                                                    if (isSelected) return [];
+                                                                    return this.barang.filter(b => b.nama_barang.toLowerCase().includes(this.searchBarang.toLowerCase())); 
+                                                                },
 
-                                            selectPegawai(p) { this.search = p.nama; this.nip = p.nip; this.unit_kerja = p.unit_kerja; this.showSuggestions = false; },
+                                                                selectPegawai(p) { this.search = p.nama; this.nip = p.nip; this.unit_kerja = p.unit_kerja; this.showSuggestions = false; },
 
-                                            selectBarang(b) { 
-                                                this.searchBarang = (b.tipe_merk && b.tipe_merk !== '-') ? `${b.nama_barang} (${b.tipe_merk})` : b.nama_barang; 
-                                                this.showBarangSuggestions = false; 
-                                            },
+                                                                selectBarang(b) { 
+                                                                    this.searchBarang = (b.tipe_merk && b.tipe_merk !== '-') ? `${b.nama_barang} (${b.tipe_merk})` : b.nama_barang; 
+                                                                    this.showBarangSuggestions = false; 
+                                                                },
 
-                                            clearFields() { 
-                                                // Hanya clear jika user menghapus seluruh nama
-                                                if(this.search === '') { this.nip = ''; this.unit_kerja = ''; }
-                                            },
-                                            fileChosen(event) {
-                                                const file = event.target.files[0];
-                                                if (!file) return;
-                                                const reader = new FileReader();
-                                                reader.onload = (e) => { 
-                                                    this.imageUrl = e.target.result; 
-                                                    setTimeout(() => {
-                                                        lucide.createIcons();
-                                                    }, 10); 
-                                                };
-                                                reader.readAsDataURL(file);
-                                            },
-                                            clearFile() {
-                                                this.imageUrl = null;
-                                                this.$refs.fotoInput.value = '';
-                                            }
-                                        }">
+                                                                clearFields() { 
+                                                                    // Hanya clear jika user menghapus seluruh nama
+                                                                    if(this.search === '') { this.nip = ''; this.unit_kerja = ''; }
+                                                                },
+                                                                fileChosen(event) {
+                                                                    const file = event.target.files[0];
+                                                                    if (!file) return;
+                                                                    const reader = new FileReader();
+                                                                    reader.onload = (e) => { 
+                                                                        this.imageUrl = e.target.result; 
+                                                                        setTimeout(() => {
+                                                                            lucide.createIcons();
+                                                                        }, 10); 
+                                                                    };
+                                                                    reader.readAsDataURL(file);
+                                                                },
+                                                                clearFile() {
+                                                                    this.imageUrl = null;
+                                                                    this.$refs.fotoInput.value = '';
+                                                                }
+                                                            }">
                 @csrf
                 <!-- Section 1: Data Diri -->
                 <div class="space-y-6">
@@ -138,20 +138,23 @@
                             <!-- Suggestions list -->
                             <div x-show="showSuggestions && filteredPegawai.length > 0"
                                 class="absolute z-50 w-full mt-2 bg-white border-2 border-gray-100 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-                                <template x-for="p in filteredPegawai" :key="p.id">
-                                    <div @click="selectPegawai(p)"
-                                        class="px-6 py-4 hover:bg-dpupr-yellow/10 cursor-pointer transition-colors border-b border-gray-50 last:border-none text-left">
-                                        <div class="font-bold text-dpupr-blue text-sm" x-text="p.nama"></div>
-                                        <div class="text-[9px] text-gray-400 font-bold uppercase tracking-widest"
-                                            x-text="'NIP: ' + p.nip"></div>
-                                    </div>
-                                </template>
+                                <div class="max-h-60 overflow-y-auto">
+                                    <template x-for="p in filteredPegawai" :key="p.id">
+                                        <div @click="selectPegawai(p)"
+                                            class="px-6 py-4 hover:bg-dpupr-yellow/10 cursor-pointer transition-colors border-b border-gray-50 last:border-none text-left">
+                                            <div class="font-bold text-dpupr-blue text-sm" x-text="p.nama"></div>
+                                            <div class="text-[9px] text-gray-400 font-bold uppercase tracking-widest"
+                                                x-text="'NIP: ' + p.nip"></div>
+                                        </div>
+                                    </template>
+                                </div>
                             </div>
                         </div>
                         <div class="space-y-2">
                             <label
                                 class="block text-[11px] font-black uppercase tracking-widest text-dpupr-blue/60 ml-1">NIP</label>
                             <input type="text" name="nip" x-model="nip" placeholder="Ketik NIP ..." required
+                                autocomplete="off"
                                 class="w-full px-5 py-4 border-2 border-gray-100 rounded-2xl focus:border-dpupr-yellow focus:ring-4 focus:ring-dpupr-yellow/10 transition-all outline-none bg-gray-50/50 text-dpupr-blue font-bold placeholder-gray-400">
                         </div>
                     </div>
@@ -159,7 +162,7 @@
                         <label class="block text-[11px] font-black uppercase tracking-widest text-dpupr-blue/60 ml-1">Unit
                             Kerja</label>
                         <input type="text" name="unit_kerja" x-model="unit_kerja" placeholder="Ketik Unit Kerja ..."
-                            required
+                            required autocomplete="off"
                             class="w-full px-5 py-4 border-2 border-gray-100 rounded-2xl focus:border-dpupr-yellow focus:ring-4 focus:ring-dpupr-yellow/10 transition-all outline-none bg-gray-50/50 text-dpupr-blue font-bold placeholder-gray-400">
                     </div>
                 </div>
@@ -197,14 +200,16 @@
                             <!-- Suggestions list for Barang -->
                             <div x-show="showBarangSuggestions && filteredBarang.length > 0"
                                 class="absolute z-50 w-full mt-2 bg-white border-2 border-gray-100 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-                                <template x-for="b in filteredBarang" :key="b.id">
-                                    <div @click="selectBarang(b)"
-                                        class="px-6 py-4 hover:bg-dpupr-yellow/10 cursor-pointer transition-colors border-b border-gray-50 last:border-none text-left">
-                                        <div class="font-bold text-dpupr-blue text-sm" x-text="b.nama_barang"></div>
-                                        <div class="text-[9px] text-gray-400 font-bold uppercase tracking-widest"
-                                            x-text="b.tipe_merk"></div>
-                                    </div>
-                                </template>
+                                <div class="max-h-60 overflow-y-auto">
+                                    <template x-for="b in filteredBarang" :key="b.id">
+                                        <div @click="selectBarang(b)"
+                                            class="px-6 py-4 hover:bg-dpupr-yellow/10 cursor-pointer transition-colors border-b border-gray-50 last:border-none text-left">
+                                            <div class="font-bold text-dpupr-blue text-sm" x-text="b.nama_barang"></div>
+                                            <div class="text-[9px] text-gray-400 font-bold uppercase tracking-widest"
+                                                x-text="b.tipe_merk"></div>
+                                        </div>
+                                    </template>
+                                </div>
                             </div>
                         </div>
                         <div class="space-y-2">
@@ -212,7 +217,7 @@
                                 class="block text-[11px] font-black uppercase tracking-widest text-dpupr-blue/60 ml-1">Jenis
                                 Perbaikan</label>
                             <input type="text" name="jenis_perbaikan" value="{{ old('jenis_perbaikan') }}"
-                                placeholder="Contoh: Perbaikan AC, Ganti Lampu, dll" required
+                                placeholder="Contoh: Perbaikan AC, Ganti Lampu, dll" required autocomplete="off"
                                 class="w-full px-5 py-4 border-2 border-gray-100 rounded-2xl focus:border-dpupr-yellow focus:ring-4 focus:ring-dpupr-yellow/10 transition-all outline-none bg-gray-50/50 text-dpupr-blue font-bold placeholder-gray-400">
                         </div>
                     </div>
@@ -224,7 +229,7 @@
                                 / Ruang</label>
                             <div class="relative">
                                 <input type="text" name="lokasi_ruang" value="{{ old('lokasi_ruang') }}"
-                                    placeholder="Contoh: Ruang Rapat Lt. 2, Musholla" required
+                                    placeholder="Contoh: Ruang Rapat Lt. 2, Musholla" required autocomplete="off"
                                     class="w-full pl-5 pr-12 py-4 border-2 border-gray-100 rounded-2xl focus:border-dpupr-yellow focus:ring-4 focus:ring-dpupr-yellow/10 transition-all outline-none bg-gray-50/50 text-dpupr-blue font-bold placeholder-gray-400">
                                 <i data-lucide="map-pin"
                                     class="absolute right-5 inset-y-0 my-auto w-5 h-5 text-gray-400"></i>
@@ -234,7 +239,7 @@
 
                     <div class="space-y-2">
                         <label
-                            class="block text-[11px] font-black uppercase tracking-widest text-dpupr-blue/60 ml-1">Keterangan</label>
+                            class="block text-[11px] font-black uppercase tracking-widest text-dpupr-blue/60 ml-1">Deskripsi</label>
                         <textarea name="keterangan"
                             placeholder="Jelaskan detail kerusakan agar kami mudah mengidentifikasi..." rows="4"
                             class="w-full px-5 py-4 border-2 border-gray-100 rounded-2xl focus:border-dpupr-yellow focus:ring-4 focus:ring-dpupr-yellow/10 transition-all outline-none bg-gray-50/50 text-dpupr-blue font-bold placeholder-gray-400 resize-none">{{ old('keterangan') }}</textarea>
@@ -260,15 +265,12 @@
                                 </template>
                                 <template x-if="imageUrl">
                                     <div
-                                        class="relative w-full aspect-video rounded-3xl overflow-hidden group/img animate-in zoom-in duration-300 shadow-lg z-20">
+                                        class="relative w-full aspect-video rounded-3xl overflow-hidden animate-in zoom-in duration-300 shadow-lg z-20">
                                         <img :src="imageUrl" class="w-full h-full object-cover">
-                                        <div
-                                            class="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-all backdrop-blur-xs">
-                                            <button @click.prevent="clearFile()"
-                                                class="bg-red-500 text-white p-4 rounded-2xl hover:scale-110 transition-transform shadow-xl cursor-pointer">
-                                                <i data-lucide="x" class="w-6 h-6"></i>
-                                            </button>
-                                        </div>
+                                        <button @click.prevent="clearFile()"
+                                            class="absolute top-4 right-4 bg-red-500 text-white p-2.5 rounded-xl hover:scale-110 transition-transform shadow-xl cursor-pointer pointer-events-auto z-30">
+                                            <i data-lucide="x" class="w-5 h-5"></i>
+                                        </button>
                                     </div>
                                 </template>
                                 <input type="file" name="foto" @change="fileChosen" x-ref="fotoInput"
